@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>VAMP INTERFACE</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --ios-bg: #000000;
+            --vamp-gold: #FFD60A;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+        }
+
+        body {
+            background: var(--ios-bg);
+            color: white;
+            font-family: var(--font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 50% -20%, #2c2c2e 0%, #000 80%);
+        }
+
+        /* Анимированный фон */
+        .orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--vamp-gold);
+            filter: blur(120px);
+            opacity: 0.1;
+            z-index: -1;
+            animation: move 10s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-50%, -50%); }
+            to { transform: translate(50%, 50%); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -1px;
+            background: linear-gradient(to bottom, #fff, var(--vamp-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #8e8e93;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .timer-card {
+            width: 90%;
+            max-width: 380px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        #display {
+            font-size: 80px;
+            font-weight: 200;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 80%;
+            height: 6px;
+            background: #333;
+            border-radius: 5px;
+            outline: none;
+            margin: 30px 0;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 30px;
+            height: 30px;
+            background: var(--vamp-gold);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--vamp-gold);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .chip {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .chip:active {
+            background: var(--vamp-gold);
+            color: black;
+            transform: scale(0.9);
+        }
+
+        .main-btn {
+            margin-top: 40px;
+            width: 100%;
+            padding: 20px;
+            background: var(--vamp-gold);
+            color: black;
+            border: none;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 214, 10, 0.3);
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <div class="orb"></div>
+
+    <div class="header">
+        <h1>VAMP</h1>
+        <p>by: tayrven</p>
+    </div>
+
+    <div class="timer-card">
+        <div id="display">01:00</div>
+        <input type="range" id="slider" min="10" max="3600" value="60">
+        
+        <div class="grid">
+            <div class="chip" onclick="update(60)">1м</div>
+            <div class="chip" onclick="update(300)">5м</div>
+            <div class="chip" onclick="update(600)">10м</div>
+        </div>
+
+        <button class="main-btn" onclick="send()">ЗАПУСТИТЬ</button>
+    </div>
+
+    <div class="footer">ENGINE: TAYRVEN SYSTEM • 2026</div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        let slider = document.getElementById('slider');
+        let display = document.getElementById('display');
+        tg.expand();
+
+        function update(val) {
+            slider.value = val;
+            let m = Math.floor(val/60);
+            let s = val % 60;
+            display.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        slider.oninput = function() {
+            update(this.value);
+            tg.HapticFeedback.selectionChanged();
+        }
+
+        function send() {
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.sendData(slider.value);
+        }
+    </script>
+</body>
+</html>
